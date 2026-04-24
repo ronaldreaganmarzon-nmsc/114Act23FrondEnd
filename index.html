@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BagShop</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #2c1a0e;
+      --accent: #c8882a;
+      --light: #fdf6ee;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--light);
+      color: var(--primary);
+    }
+
+    nav {
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { font-size: 1.5rem; font-weight: 700; letter-spacing: 1px; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: #fff; text-decoration: none; font-size: .95rem; transition: color .2s; }
+    .nav-links a:hover { color: var(--accent); }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 55%, var(--accent) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 80px 8%;
+      gap: 2rem;
+      min-height: 480px;
+    }
+    .hero-text h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.2; margin-bottom: 1rem; }
+    .hero-text h1 span { color: var(--accent); }
+    .hero-text p { font-size: 1.1rem; opacity: .85; max-width: 460px; margin-bottom: 2rem; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: .8rem 2rem;
+      border: none;
+      border-radius: 30px;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: transform .2s, opacity .2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); opacity: .9; }
+    .hero-img {
+      width: 320px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-img svg { width: 100%; max-width: 280px; }
+
+    /* ── MODAL OVERLAY ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 26, 14, 0.7);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--light);
+      border-radius: 20px;
+      padding: 2.5rem 2.5rem 2rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.25);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1.2rem;
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--primary);
+      line-height: 1;
+    }
+    .modal h2 {
+      font-size: 1.6rem;
+      margin-bottom: .3rem;
+    }
+    .modal h2 span { color: var(--accent); }
+    .modal .sub { font-size: .9rem; color: #888; margin-bottom: 1.8rem; }
+
+    .form-group { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1.1rem; }
+    .form-group label { font-size: .85rem; font-weight: 600; color: var(--primary); }
+    .form-group input {
+      padding: .7rem 1rem;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: .95rem;
+      outline: none;
+      background: #fff;
+      transition: border-color .2s;
+    }
+    .form-group input:focus { border-color: var(--accent); }
+
+    .modal-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: .85rem;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: .5rem;
+      transition: opacity .2s, transform .2s;
+    }
+    .modal-btn:hover { opacity: .88; transform: translateY(-1px); }
+
+    .modal-footer { text-align: center; margin-top: 1rem; font-size: .88rem; color: #888; }
+    .modal-footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .modal-footer a:hover { text-decoration: underline; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      margin: 1.2rem 0;
+      color: #bbb;
+      font-size: .82rem;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #ddd;
+    }
+
+    /* ── SIGNUP EXTRAS ── */
+    .avatar-upload {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .8rem;
+      margin-bottom: 1.2rem;
+    }
+    .avatar-preview {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent);
+      background: #e8d5b7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .avatar-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .avatar-hint { font-size: .78rem; color: #999; }
+    #avatarInput { display: none; }
+
+    .modal.wide { max-width: 480px; }
+    .modal-scrollable { max-height: 90vh; overflow-y: auto; }
+
+    /* ── FORGOT PASSWORD ── */
+    .forgot-link {
+      display: block;
+      text-align: right;
+      font-size: .82rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      margin-top: -.2rem;
+      margin-bottom: .9rem;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+
+    /* ── PRODUCTS SECTION ── */
+    .section-header {
+      text-align: center;
+      padding: 64px 5% 0;
+    }
+    .section-header h2 {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      color: var(--primary);
+    }
+    .section-header h2 span { color: var(--accent); }
+    .section-header p { color: #777; margin-top: .5rem; font-size: 1rem; }
+
+    .brand-tabs {
+      display: flex;
+      justify-content: center;
+      gap: .6rem;
+      flex-wrap: wrap;
+      margin: 28px 5% 0;
+    }
+    .brand-tab {
+      padding: .5rem 1.4rem;
+      border: 2px solid var(--accent);
+      border-radius: 30px;
+      background: transparent;
+      color: var(--accent);
+      font-size: .88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .brand-tab.active,
+    .brand-tab:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.6rem;
+      padding: 36px 5% 72px;
+    }
+
+    .product-card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(44,26,14,.09);
+      transition: transform .25s, box-shadow .25s;
+      display: flex;
+      flex-direction: column;
+    }
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 32px rgba(44,26,14,.16);
+    }
+
+    .product-img {
+      height: 210px;
+      position: relative;
+      overflow: hidden;
+      background: #f0e8dc;
+    }
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .35s ease;
+    }
+    .product-card:hover .product-img img { transform: scale(1.06); }
+    .product-img .brand-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+    .product-img .new-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: .68rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .product-info {
+      padding: 1rem 1.1rem 1.2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .product-brand {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: .2rem;
+    }
+    .product-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: .4rem;
+    }
+    .product-desc {
+      font-size: .82rem;
+      color: #888;
+      line-height: 1.5;
+      flex: 1;
+    }
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1rem;
+    }
+    .product-price {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .product-price span {
+      font-size: .78rem;
+      color: #aaa;
+      font-weight: 400;
+      text-decoration: line-through;
+      margin-left: .3rem;
+    }
+    .btn-order {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: .45rem 1rem;
+      border-radius: 20px;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-order:hover { background: var(--accent); }
+
+    .no-results {
+      text-align: center;
+      color: #bbb;
+      font-size: 1rem;
+      padding: 40px 0;
+      display: none;
+      grid-column: 1 / -1;
+    }
+
+    /* ── CONTACT SECTION ── */
+    .contact-section {
+      background: var(--primary);
+      padding: 80px 5%;
+    }
+    .contact-section .section-header {
+      padding: 0 0 40px;
+    }
+    .contact-section .section-header h2 { color: #fff; }
+    .contact-section .section-header p { color: rgba(255,255,255,.65); }
+    .contact-form {
+      max-width: 620px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .contact-form .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.1rem;
+    }
+    .contact-form .form-group label { color: rgba(255,255,255,.85); }
+    .contact-form .form-group input,
+    .contact-form .form-group textarea {
+      padding: .75rem 1rem;
+      border: 2px solid rgba(255,255,255,.2);
+      border-radius: 10px;
+      font-size: .95rem;
+      outline: none;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      transition: border-color .2s, background .2s;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .contact-form .form-group input::placeholder,
+    .contact-form .form-group textarea::placeholder { color: rgba(255,255,255,.35); }
+    .contact-form .form-group input:focus,
+    .contact-form .form-group textarea:focus {
+      border-color: var(--accent);
+      background: rgba(255,255,255,.13);
+    }
+    .contact-form .form-group textarea { min-height: 130px; }
+    .contact-submit {
+      align-self: flex-start;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: .85rem 2.4rem;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s, transform .2s;
+    }
+    .contact-submit:hover { opacity: .88; transform: translateY(-2px); }
+    .contact-success {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+      color: #fff;
+      font-size: 1.1rem;
+    }
+    .contact-success .check-icon {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: .5rem;
+    }
+
+    @media (max-width: 640px) {
+      .hero { flex-direction: column; text-align: center; padding: 60px 6%; }
+      .hero-img { width: 200px; }
+      .nav-links { display: none; }
+      .modal { margin: 1rem; padding: 2rem 1.5rem; }
+      .contact-form .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Bag<span>Shop</span></div>
+  <ul class="nav-links">
+    <li><a href="#products">Products</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <h1>Dad-a ang imuhang <span>Style</span><br>Bisan asa ka mu adto</h1>
+    <p>Pili lang kung unsay imung ganahan. Naa mi bisan unsa na Bag para sa imo.</p>
+    <button class="btn-primary" onclick="openModal()">Login</button>
+  </div>
+  <div class="hero-img">
+    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="80" width="140" height="100" rx="18" fill="#c8882a"/>
+      <rect x="50" y="80" width="100" height="16" rx="8" fill="#a06a1a"/>
+      <path d="M70 80 Q70 50 100 50 Q130 50 130 80" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <rect x="85" y="118" width="30" height="22" rx="6" fill="#fff" opacity=".3"/>
+      <circle cx="100" cy="129" r="5" fill="#fff" opacity=".6"/>
+    </svg>
+  </div>
+</section>
+
+<!-- PRODUCTS SECTION -->
+<section id="products">
+  <div class="section-header">
+    <h2>Our <span>Bag Collection</span></h2>
+    <p>Premium bags from the world's top brands — built for style &amp; function</p>
+  </div>
+
+  <!-- Brand Filter -->
+  <div class="brand-tabs">
+    <button class="brand-tab active" onclick="filterBrand('all', this)">All</button>
+    <button class="brand-tab" onclick="filterBrand('adidas', this)">Adidas</button>
+    <button class="brand-tab" onclick="filterBrand('nike', this)">Nike</button>
+  </div>
+
+  <!-- Product Cards -->
+  <div class="products-grid" id="productsGrid">
+
+    <!-- ── ADIDAS (13) ── -->
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/download.jpg" alt="Adidas Classic 3-Stripes Backpack" />
+        <span class="brand-badge">Adidas</span>
+        <span class="new-badge">New</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Classic 3-Stripes Backpack</div>
+        <div class="product-desc">Iconic stripes, spacious main compartment, padded laptop sleeve. Perfect for school or gym.</div>
+        <div class="product-footer">
+          <div class="product-price">₱2,499 <span>₱2,999</span></div>
+          <button class="btn-order" onclick="orderNow('Adidas Classic 3-Stripes Backpack')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/download%20(1).jpg" alt="Adidas Linear Tote Bag" />
+        <span class="brand-badge">Adidas</span>
+        <span class="new-badge">Sale</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Linear Tote Bag</div>
+        <div class="product-desc">Lightweight canvas tote with Adidas logo. Fits a 13" laptop. Casual and stylish.</div>
+        <div class="product-footer">
+          <div class="product-price">₱999 <span>₱1,499</span></div>
+          <button class="btn-order" onclick="orderNow('Adidas Linear Tote Bag')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/download%20(2).jpg" alt="Adidas Adicolor Backpack" />
+        <span class="brand-badge">Adidas</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Adicolor Backpack</div>
+        <div class="product-desc">Bold colorblock design with adjustable straps and front zip pocket. Stand out anywhere.</div>
+        <div class="product-footer">
+          <div class="product-price">₱2,299</div>
+          <button class="btn-order" onclick="orderNow('Adidas Adicolor Backpack')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/download%20(3).jpg" alt="Adidas Diablo Duffel" />
+        <span class="brand-badge">Adidas</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Diablo Duffel</div>
+        <div class="product-desc">Slim duffel with dual-zip top closure and easy-grab handle. Great for weekend trips.</div>
+        <div class="product-footer">
+          <div class="product-price">₱1,999 <span>₱2,499</span></div>
+          <button class="btn-order" onclick="orderNow('Adidas Diablo Duffel')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/download%20(4).jpg" alt="Adidas Golf Bag" />
+        <span class="brand-badge">Adidas</span>
+        <span class="new-badge">New</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Golf Stand Bag</div>
+        <div class="product-desc">Lightweight stand bag with 14-way divider, cooler pocket, and rain hood. Built for the course.</div>
+        <div class="product-footer">
+          <div class="product-price">₱8,499 <span>₱9,999</span></div>
+          <button class="btn-order" onclick="orderNow('Adidas Golf Stand Bag')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/download%20(5).jpg" alt="Adidas Sports Sling Bag" />
+        <span class="brand-badge">Adidas</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Sports Sling Bag</div>
+        <div class="product-desc">Compact sling with quick-access zipper and adjustable crossbody strap. Perfect for daily use.</div>
+        <div class="product-footer">
+          <div class="product-price">₱1,299</div>
+          <button class="btn-order" onclick="orderNow('Adidas Sports Sling Bag')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/images.jpg" alt="Adidas Originals Festival Bag" />
+        <span class="brand-badge">Adidas</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Originals Festival Bag</div>
+        <div class="product-desc">Compact crossbody design with adjustable strap. Great for everyday carry and travel.</div>
+        <div class="product-footer">
+          <div class="product-price">₱1,799</div>
+          <button class="btn-order" onclick="orderNow('Adidas Originals Festival Bag')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/images%20(1).jpg" alt="Adidas Defender IV Duffel" />
+        <span class="brand-badge">Adidas</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Defender IV Duffel</div>
+        <div class="product-desc">Large duffel with ventilated shoe pocket and water-resistant bottom. Ideal for the gym.</div>
+        <div class="product-footer">
+          <div class="product-price">₱3,299 <span>₱3,899</span></div>
+          <button class="btn-order" onclick="orderNow('Adidas Defender IV Duffel')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/images%20(2).jpg" alt="Adidas Urban Trekking Pack" />
+        <span class="brand-badge">Adidas</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Urban Trekking Pack</div>
+        <div class="product-desc">Multi-pocket hiking backpack with ergonomic back panel and chest strap. Ready for adventure.</div>
+        <div class="product-footer">
+          <div class="product-price">₱3,799 <span>₱4,499</span></div>
+          <button class="btn-order" onclick="orderNow('Adidas Urban Trekking Pack')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/images%20(3).jpg" alt="Adidas Team Speed Duffel" />
+        <span class="brand-badge">Adidas</span>
+        <span class="new-badge">Hot</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Team Speed Duffel</div>
+        <div class="product-desc">Durable team duffel with separate cleated shoe compartment and side mesh pockets.</div>
+        <div class="product-footer">
+          <div class="product-price">₱2,899 <span>₱3,499</span></div>
+          <button class="btn-order" onclick="orderNow('Adidas Team Speed Duffel')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/images%20(4).jpg" alt="Adidas Climalite Gym Bag" />
+        <span class="brand-badge">Adidas</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Climalite Gym Bag</div>
+        <div class="product-desc">Ventilated gym bag with Climalite lining to keep your gear fresh. Fits all your essentials.</div>
+        <div class="product-footer">
+          <div class="product-price">₱2,199</div>
+          <button class="btn-order" onclick="orderNow('Adidas Climalite Gym Bag')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/images%20(5).jpg" alt="Adidas Terrex Hiking Pack" />
+        <span class="brand-badge">Adidas</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Terrex Hiking Pack</div>
+        <div class="product-desc">Technical 28L hiking pack with hydration sleeve, trekking pole loops, and rain cover.</div>
+        <div class="product-footer">
+          <div class="product-price">₱5,499 <span>₱6,299</span></div>
+          <button class="btn-order" onclick="orderNow('Adidas Terrex Hiking Pack')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="adidas">
+      <div class="product-img">
+        <img src="adidas/images%20(6).jpg" alt="Adidas Heritage Crossbody" />
+        <span class="brand-badge">Adidas</span>
+        <span class="new-badge">Sale</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Adidas</div>
+        <div class="product-name">Adidas Heritage Crossbody</div>
+        <div class="product-desc">Retro-inspired mini crossbody with trefoil logo. Light, stylish, and everyday-ready.</div>
+        <div class="product-footer">
+          <div class="product-price">₱1,099 <span>₱1,599</span></div>
+          <button class="btn-order" onclick="orderNow('Adidas Heritage Crossbody')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NIKE (10) ── -->
+    <div class="product-card" data-brand="nike">
+      <div class="product-img">
+        <img src="nike/images.jpg" alt="Nike Brasilia 9.5 Backpack" />
+        <span class="brand-badge">Nike</span>
+        <span class="new-badge">New</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Nike</div>
+        <div class="product-name">Nike Brasilia 9.5 Backpack</div>
+        <div class="product-desc">Versatile 24L backpack with separate shoe compartment and multiple pockets. A bestseller.</div>
+        <div class="product-footer">
+          <div class="product-price">₱2,799 <span>₱3,299</span></div>
+          <button class="btn-order" onclick="orderNow('Nike Brasilia 9.5 Backpack')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="nike">
+      <div class="product-img">
+        <img src="nike/images%20(1).jpg" alt="Nike Hayward Backpack" />
+        <span class="brand-badge">Nike</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Nike</div>
+        <div class="product-name">Nike Hayward Backpack</div>
+        <div class="product-desc">26L capacity with padded laptop sleeve, Swoosh branding, and water-bottle side pockets.</div>
+        <div class="product-footer">
+          <div class="product-price">₱2,499</div>
+          <button class="btn-order" onclick="orderNow('Nike Hayward Backpack')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="nike">
+      <div class="product-img">
+        <img src="nike/images%20(2).jpg" alt="Nike Sport Duffle" />
+        <span class="brand-badge">Nike</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Nike</div>
+        <div class="product-name">Nike Sport Duffle</div>
+        <div class="product-desc">Roomy gym duffel with adjustable shoulder strap and inner zip pocket. Lightweight and durable.</div>
+        <div class="product-footer">
+          <div class="product-price">₱2,199 <span>₱2,699</span></div>
+          <button class="btn-order" onclick="orderNow('Nike Sport Duffle')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="nike">
+      <div class="product-img">
+        <img src="nike/images%20(3).jpg" alt="Nike All Access Halfday Pack" />
+        <span class="brand-badge">Nike</span>
+        <span class="new-badge">Hot</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Nike</div>
+        <div class="product-name">Nike All Access Halfday Pack</div>
+        <div class="product-desc">13L compact daypack with padded back panel and quick-access front zip. Great for short trips.</div>
+        <div class="product-footer">
+          <div class="product-price">₱1,899 <span>₱2,399</span></div>
+          <button class="btn-order" onclick="orderNow('Nike All Access Halfday Pack')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="nike">
+      <div class="product-img">
+        <img src="nike/images%20(4).jpg" alt="Nike Hoops Elite Pro" />
+        <span class="brand-badge">Nike</span>
+        <span class="new-badge">New</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Nike</div>
+        <div class="product-name">Nike Hoops Elite Pro</div>
+        <div class="product-desc">Premium basketball bag with dedicated ball chamber and multiple organization pockets.</div>
+        <div class="product-footer">
+          <div class="product-price">₱4,299 <span>₱4,999</span></div>
+          <button class="btn-order" onclick="orderNow('Nike Hoops Elite Pro')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="nike">
+      <div class="product-img">
+        <img src="nike/images%20(5).jpg" alt="Nike Academy Team Duffel" />
+        <span class="brand-badge">Nike</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Nike</div>
+        <div class="product-name">Nike Academy Team Duffel</div>
+        <div class="product-desc">55L large team bag with shoe pocket, side mesh pockets, and padded carry handles.</div>
+        <div class="product-footer">
+          <div class="product-price">₱3,199</div>
+          <button class="btn-order" onclick="orderNow('Nike Academy Team Duffel')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="nike">
+      <div class="product-img">
+        <img src="nike/main-square_039e93b8-fb4b-4f8e-92cb-4eaf1fcdcb44_1080x.webp" alt="Nike Core Small Items Bag" />
+        <span class="brand-badge">Nike</span>
+        <span class="new-badge">Sale</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Nike</div>
+        <div class="product-name">Nike Core Small Items Bag</div>
+        <div class="product-desc">Compact pouch with wristlet strap. Ideal for essentials: phone, keys, cards. Go light, go fast.</div>
+        <div class="product-footer">
+          <div class="product-price">₱749 <span>₱999</span></div>
+          <button class="btn-order" onclick="orderNow('Nike Core Small Items Bag')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="nike">
+      <div class="product-img">
+        <img src="nike/NK+ELMNTL+BKPK+-+HBR.avif" alt="Nike Elemental Backpack" />
+        <span class="brand-badge">Nike</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Nike</div>
+        <div class="product-name">Nike Elemental Backpack</div>
+        <div class="product-desc">20L everyday backpack with padded shoulder straps and front zip organizer. Clean and minimal.</div>
+        <div class="product-footer">
+          <div class="product-price">₱2,099</div>
+          <button class="btn-order" onclick="orderNow('Nike Elemental Backpack')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="nike">
+      <div class="product-img">
+        <img src="nike/NK+HERITAGE+BKPK-PENANT+TOSS.avif" alt="Nike Heritage Eugene Backpack" />
+        <span class="brand-badge">Nike</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Nike</div>
+        <div class="product-name">Nike Heritage Eugene Backpack</div>
+        <div class="product-desc">Retro design with Swoosh logo, adjustable straps, and zip pocket. Great for school.</div>
+        <div class="product-footer">
+          <div class="product-price">₱2,199</div>
+          <button class="btn-order" onclick="orderNow('Nike Heritage Eugene Backpack')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card" data-brand="nike">
+      <div class="product-img">
+        <img src="nike/the-best-nike-bags-for-basketball-gear.avif" alt="Nike Brasilia Training Duffel" />
+        <span class="brand-badge">Nike</span>
+        <span class="new-badge">Hot</span>
+      </div>
+      <div class="product-info">
+        <div class="product-brand">Nike</div>
+        <div class="product-name">Nike Brasilia Training Duffel</div>
+        <div class="product-desc">60L capacity with wet/dry shoe compartment, adjustable shoulder strap. Built to train hard.</div>
+        <div class="product-footer">
+          <div class="product-price">₱3,499 <span>₱4,199</span></div>
+          <button class="btn-order" onclick="orderNow('Nike Brasilia Training Duffel')">Order</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="no-results" id="noResults">No products found for this brand.</div>
+  </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<section class="contact-section" id="contact">
+  <div class="section-header">
+    <h2>Get in <span>Touch</span></h2>
+    <p>Have a question or want to place a custom order? Send us a message.</p>
+  </div>
+
+  <form class="contact-form" id="contactForm" onsubmit="handleContact(event)">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="ct-name">Full Name</label>
+        <input type="text" id="ct-name" placeholder="Juan Dela Cruz" required />
+      </div>
+      <div class="form-group">
+        <label for="ct-email">Email Address</label>
+        <input type="email" id="ct-email" placeholder="juan@email.com" required />
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="ct-contact">Contact Number</label>
+      <input type="tel" id="ct-contact" placeholder="09XXXXXXXXX" pattern="[0-9+\-\s]{7,15}" required />
+    </div>
+    <div class="form-group">
+      <label for="ct-message">Message</label>
+      <textarea id="ct-message" placeholder="Type your message here..." required></textarea>
+    </div>
+    <button type="submit" class="contact-submit">Send Message</button>
+  </form>
+
+  <div class="contact-success" id="contactSuccess">
+    <span class="check-icon">&#10003;</span>
+    <strong>Message sent!</strong><br>We'll get back to you as soon as possible.
+  </div>
+</section>
+
+<div class="modal-overlay" id="signupModal" onclick="handleSignupOverlayClick(event)">
+  <div class="modal wide modal-scrollable">
+    <button class="modal-close" onclick="closeSignup()" aria-label="Close">&times;</button>
+    <h2>Create <span>Account</span></h2>
+    <p class="sub">Fill in your details to register</p>
+
+    <!-- Avatar Upload -->
+    <div class="avatar-upload">
+      <div class="avatar-preview" id="avatarPreview" onclick="document.getElementById('avatarInput').click()" title="Click to upload photo">
+        &#128100;
+      </div>
+      <span class="avatar-hint">Click the icon to upload your photo</span>
+      <input type="file" id="avatarInput" accept="image/*" onchange="previewAvatar(event)" />
+    </div>
+
+    <form onsubmit="handleSignup(event)">
+      <div class="form-group">
+        <label for="su-username">Username</label>
+        <input type="text" id="su-username" placeholder="juandc" required />
+      </div>
+      <div class="form-group">
+        <label for="su-name">Full Name</label>
+        <input type="text" id="su-name" placeholder="Juan dela Cruz" required />
+      </div>
+      <div class="form-group">
+        <label for="su-email">Email Address</label>
+        <input type="email" id="su-email" placeholder="you@email.com" required />
+      </div>
+      <div class="form-group">
+        <label for="su-contact">Contact Number</label>
+        <input type="tel" id="su-contact" placeholder="09XXXXXXXXX" pattern="[0-9+\-\s]{7,15}" required />
+      </div>
+      <div class="form-group">
+        <label for="su-password">Password</label>
+        <input type="password" id="su-password" placeholder="Create a password" minlength="6" required />
+      </div>
+      <button type="submit" class="modal-btn" id="signupBtn">Sign Up</button>
+    </form>
+
+    <div class="modal-footer">
+      Already have an account? <a href="#" onclick="closeSignup(); openModal()">Login here</a>
+    </div>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div class="modal-overlay" id="forgotModal" onclick="handleForgotOverlayClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeForgot()" aria-label="Close">&times;</button>
+    <h2>Reset <span>Password</span></h2>
+    <p class="sub">Enter your email and we&rsquo;ll send you a reset link</p>
+    <form onsubmit="handleForgotPassword(event)">
+      <div class="form-group">
+        <label for="forgot-email">Email Address</label>
+        <input type="email" id="forgot-email" placeholder="you@email.com" required />
+      </div>
+      <button type="submit" class="modal-btn" id="forgotBtn">Send Reset Link</button>
+    </form>
+    <div class="modal-footer">
+      Remembered it? <a href="#" onclick="closeForgot(); openModal()">Back to Login</a>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+    <h2>Welcome to <span>BagShop</span></h2>
+    <p class="sub">Sign in or create a free account to order</p>
+
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="you@email.com" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required />
+      </div>
+      <a href="#" class="forgot-link" onclick="openForgot();return false;">Forgot password?</a>
+      <button type="submit" class="modal-btn">Login</button>
+    </form>
+
+    <div class="divider">or</div>
+
+    <div class="modal-footer">
+      Don&rsquo;t have an account? <a href="#" onclick="showRegister()">Register here</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function openModal() {
+    document.getElementById('loginModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('loginModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('loginModal')) closeModal();
+  }
+
+  const API = 'http://localhost:8000/api';
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Logging in…';
+    try {
+      const res = await fetch('http://localhost:8000/api/auth/login', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          email:    document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      localStorage.setItem('bagshop_token', data.token);
+      closeModal();
+      window.location.href = '/LARAVELIMP/dashboard.html';
+    } catch (err) {
+      alert('Login failed: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Login';
+    }
+  }
+
+  function showRegister() {
+    closeModal();
+    document.getElementById('signupModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSignup() {
+    document.getElementById('signupModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function handleSignupOverlayClick(e) {
+    if (e.target === document.getElementById('signupModal')) closeSignup();
+  }
+
+  function previewAvatar(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const preview = document.getElementById('avatarPreview');
+      preview.innerHTML = '<img src="' + ev.target.result + '" alt="Preview" />';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function handleSignup(e) {
+    e.preventDefault();
+    const btn = document.getElementById('signupBtn');
+    btn.disabled = true;
+    btn.textContent = 'Creating account…';
+    try {
+      const username = document.getElementById('su-username').value.trim();
+      const name = document.getElementById('su-name').value.trim();
+      const email = document.getElementById('su-email').value.trim();
+      const contact = document.getElementById('su-contact').value.trim();
+      const password = document.getElementById('su-password').value;
+
+      const res = await fetch('http://localhost:8000/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          username: username,
+          name: name,
+          email: email,
+          contact_number: contact,
+          password: password
+        }),
+      });
+      
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.message || 'Registration failed');
+      }
+      
+      const data = await res.json();
+      closeSignup();
+      alert('Account created! Please check your email inbox and click the verification link before logging in.');
+      openModal();
+    } catch (err) {
+      alert('Registration failed: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sign Up';
+    }
+  }
+
+  function openForgot() {
+    closeModal();
+    document.getElementById('forgotModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeForgot() {
+    document.getElementById('forgotModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function handleForgotOverlayClick(e) {
+    if (e.target === document.getElementById('forgotModal')) closeForgot();
+  }
+
+  async function handleForgotPassword(e) {
+    e.preventDefault();
+    const btn = document.getElementById('forgotBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    try {
+      const res = await fetch('http://localhost:8000/api/auth/forgot-password', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ email: document.getElementById('forgot-email').value.trim() }),
+      });
+      const data = await res.json();
+      // Always show the same message to avoid leaking whether email exists
+      closeForgot();
+      alert('If that email is registered, a password reset link has been sent. Please check your inbox.');
+      document.getElementById('forgot-email').value = '';
+    } catch (err) {
+      alert('Something went wrong. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send Reset Link';
+    }
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') { closeModal(); closeSignup(); closeForgot(); }
+  });
+
+  // ── Products filter ──────────────────────────────────────────────────────
+  function filterBrand(brand, btn) {
+    // Update active tab
+    document.querySelectorAll('.brand-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+
+    // Show/hide cards
+    const cards = document.querySelectorAll('.product-card');
+    let visible = 0;
+    cards.forEach(card => {
+      const match = brand === 'all' || card.dataset.brand === brand;
+      card.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+
+    document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  // ── Contact form ──────────────────────────────────────────────────────────
+  function handleContact(e) {
+    e.preventDefault();
+    const form = document.getElementById('contactForm');
+    const success = document.getElementById('contactSuccess');
+    form.style.display = 'none';
+    success.style.display = 'block';
+    setTimeout(() => {
+      form.reset();
+      form.style.display = 'flex';
+      success.style.display = 'none';
+    }, 4000);
+  }
+
+  // ── Order button ─────────────────────────────────────────────────────────
+  function orderNow(productName) {
+    const token = localStorage.getItem('bagshop_token');
+    if (!token) {
+      // Prompt login first
+      openModal();
+      return;
+    }
+    alert('Order placed for: ' + productName + '\n\nThank you! We will contact you shortly.');
+  }
+</script>
+
+</body>
+</html>

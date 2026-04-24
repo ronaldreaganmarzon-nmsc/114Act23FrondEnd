@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BagShop — Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #2c1a0e;
+      --accent:  #c8882a;
+      --light:   #fdf6ee;
+      --gray:    #6b6b6b;
+      --border:  #e5d8c8;
+      --shadow:  0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--light);
+      color: var(--primary);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      height: 64px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { font-size: 1.4rem; font-weight: 700; letter-spacing: 1px; }
+    .logo span { color: var(--accent); }
+    .nav-right { display: flex; align-items: center; gap: 1rem; }
+    .nav-user { font-size: .9rem; opacity: .8; }
+    .logout-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,.4);
+      color: #fff;
+      padding: .4rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: .85rem;
+      transition: background .2s;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,.1); }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 960px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.8rem;
+      align-items: start;
+    }
+
+    /* ── PROFILE CARD ── */
+    .profile-card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    .avatar-wrap {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      margin: 0 auto 1rem;
+    }
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--accent);
+      background: #e8d5b7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      overflow: hidden;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .profile-name { font-size: 1.2rem; font-weight: 700; margin-bottom: .2rem; }
+    .profile-username { color: var(--accent); font-size: .88rem; margin-bottom: 1.2rem; }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .6rem 0;
+      border-top: 1px solid var(--border);
+      text-align: left;
+      font-size: .88rem;
+      color: var(--gray);
+      word-break: break-all;
+    }
+    .info-row:first-of-type { border-top: none; }
+    .info-icon { font-size: 1rem; flex-shrink: 0; }
+
+    .member-since {
+      margin-top: 1rem;
+      font-size: .78rem;
+      color: #bbb;
+    }
+
+    /* ── SETTINGS CARD ── */
+    .settings-card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 2rem;
+    }
+    .settings-card h2 {
+      font-size: 1.3rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: .8rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .settings-card h2 span { color: var(--accent); }
+
+    .tabs {
+      display: flex;
+      gap: .5rem;
+      margin-bottom: 1.5rem;
+    }
+    .tab {
+      padding: .5rem 1.2rem;
+      border-radius: 20px;
+      border: 2px solid var(--border);
+      background: none;
+      cursor: pointer;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--gray);
+      transition: all .2s;
+    }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .form-group { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1.1rem; }
+    .form-group label { font-size: .83rem; font-weight: 600; color: var(--primary); }
+    .form-group input {
+      padding: .7rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: .95rem;
+      outline: none;
+      background: #fafafa;
+      transition: border-color .2s;
+    }
+    .form-group input:focus { border-color: var(--accent); background: #fff; }
+
+    /* Picture upload in settings */
+    .pic-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    .pic-thumb {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent);
+      background: #e8d5b7;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .pic-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+    .pic-upload-btn {
+      background: none;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      padding: .5rem 1.2rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 600;
+      transition: all .2s;
+    }
+    .pic-upload-btn:hover { background: var(--accent); color: #fff; }
+    #picInput { display: none; }
+
+    .save-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: .8rem 2rem;
+      border-radius: 30px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .2s, transform .2s;
+    }
+    .save-btn:hover { opacity: .88; transform: translateY(-1px); }
+    .save-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    .alert {
+      padding: .75rem 1rem;
+      border-radius: 10px;
+      font-size: .88rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .alert.success { background: #e6f4ea; color: #2d7a40; display: block; }
+    .alert.error   { background: #fdecea; color: #c0392b; display: block; }
+
+    /* ── LOADING ── */
+    #loadingScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 5px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 700px) {
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loadingScreen">
+  <div class="spinner"></div>
+  <p style="color:var(--gray);font-size:.9rem;">Loading your dashboard…</p>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Bag<span>Shop</span></div>
+  <div class="nav-right">
+    <span class="nav-user" id="navUser"></span>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="container">
+
+  <!-- Profile Card -->
+  <div class="profile-card">
+    <div class="avatar-wrap">
+      <div class="avatar" id="profileAvatar">&#128100;</div>
+    </div>
+    <div class="profile-name"  id="profileName">—</div>
+    <div class="profile-username" id="profileUsername"></div>
+    <div class="info-row"><span class="info-icon">✉️</span><span id="profileEmail">—</span></div>
+    <div class="info-row"><span class="info-icon">📞</span><span id="profileContact">—</span></div>
+    <div class="member-since" id="profileSince"></div>
+  </div>
+
+  <!-- Settings Card -->
+  <div class="settings-card">
+    <h2>Profile <span>Settings</span></h2>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('info', this)">Edit Info</button>
+      <button class="tab"        onclick="switchTab('password', this)">Change Password</button>
+    </div>
+
+    <!-- Tab: Edit Info -->
+    <div class="tab-content active" id="tab-info">
+      <div id="infoAlert" class="alert"></div>
+
+      <div class="pic-upload-row">
+        <div class="pic-thumb" id="settingsThumb">&#128100;</div>
+        <div>
+          <button class="pic-upload-btn" onclick="document.getElementById('picInput').click()">Change Photo</button>
+          <input type="file" id="picInput" accept="image/*" onchange="previewPic(event)" />
+          <p style="font-size:.75rem;color:#bbb;margin-top:.3rem;">JPG, PNG or WEBP · max 5 MB</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="editName" placeholder="Full Name" />
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="editEmail" placeholder="you@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Contact Number</label>
+        <input type="tel" id="editContact" placeholder="09XXXXXXXXX" />
+      </div>
+      <button class="save-btn" id="saveInfoBtn" onclick="saveInfo()">Save Changes</button>
+    </div>
+
+    <!-- Tab: Change Password -->
+    <div class="tab-content" id="tab-password">
+      <div id="pwAlert" class="alert"></div>
+      <div class="form-group">
+        <label>Current Password</label>
+        <input type="password" id="currentPw" placeholder="Enter current password" />
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" id="newPw" placeholder="At least 6 characters" minlength="6" />
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password</label>
+        <input type="password" id="confirmPw" placeholder="Repeat new password" />
+      </div>
+      <button class="save-btn" id="savePwBtn" onclick="savePassword()">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API   = 'http://localhost:8000/api';
+  const token = localStorage.getItem('bagshop_token');
+
+  // Redirect to home if not logged in
+  if (!token) window.location.href = '/LARAVELIMP/index.html';
+
+  let currentPicFile = null;
+
+  // ── Load Profile ─────────────────────────────────────────────────────────
+  async function loadProfile() {
+    try {
+      const res  = await fetch('http://localhost:8000/api/auth/profile', {
+        headers: { 
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/json'
+        }
+      });
+      if (res.status === 401) { logout(); return; }
+      const user = await res.json();
+      renderProfile(user);
+    } catch {
+      document.getElementById('loadingScreen').innerHTML =
+        '<p style="color:red">Could not connect to server. Make sure the API is running.</p>';
+      return;
+    }
+    document.getElementById('loadingScreen').style.display = 'none';
+  }
+
+  function renderProfile(user) {
+    document.getElementById('navUser').textContent    = user.username ? '@' + user.username : user.name;
+    document.getElementById('profileName').textContent = user.name    || '—';
+    document.getElementById('profileUsername').textContent = user.username ? '@' + user.username : '';
+    document.getElementById('profileEmail').textContent    = user.email   || '—';
+    document.getElementById('profileContact').textContent  = user.contact_number || 'Not set';
+
+    if (user.created_at) {
+      const d = new Date(user.created_at);
+      document.getElementById('profileSince').textContent =
+        'Member since ' + d.toLocaleDateString('en-US', { year:'numeric', month:'long' });
+    }
+
+    const avatarEl  = document.getElementById('profileAvatar');
+    const thumbEl   = document.getElementById('settingsThumb');
+    if (user.picture) {
+      const src = API.replace('/api', '') + '/storage/uploads/' + user.picture;
+      avatarEl.innerHTML = `<img src="${src}" alt="Profile" />`;
+      thumbEl.innerHTML  = `<img src="${src}" alt="Profile" />`;
+    }
+
+    // Pre-fill edit form
+    document.getElementById('editName').value    = user.name           || '';
+    document.getElementById('editEmail').value   = user.email          || '';
+    document.getElementById('editContact').value = user.contact_number || '';
+  }
+
+  // ── Tabs ─────────────────────────────────────────────────────────────────
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── Picture Preview ───────────────────────────────────────────────────────
+  function previewPic(e) {
+    console.log('previewPic called, files:', e.target.files.length);
+    currentPicFile = e.target.files[0];
+    if (!currentPicFile) {
+      console.log('No file selected');
+      return;
+    }
+    console.log('File selected:', currentPicFile.name, 'Size:', currentPicFile.size, 'Type:', currentPicFile.type);
+    const reader = new FileReader();
+    reader.onload = ev => {
+      console.log('File preview loaded');
+      document.getElementById('settingsThumb').innerHTML =
+        `<img src="${ev.target.result}" alt="Preview" style="width:100%; height:100%; object-fit:cover; border-radius:50%;" />`;
+    };
+    reader.onerror = err => console.log('FileReader error:', err);
+    reader.readAsDataURL(currentPicFile);
+  }
+
+  // ── Save Info ─────────────────────────────────────────────────────────────
+  async function saveInfo() {
+    console.log('saveInfo called, currentPicFile:', currentPicFile ? currentPicFile.name : 'none');
+    const btn = document.getElementById('saveInfoBtn');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    showAlert('infoAlert', '', '');
+
+    const formData = new FormData();
+    formData.append('_method', 'PUT');  // Tell Laravel to treat POST as PUT
+    formData.append('name',           document.getElementById('editName').value.trim());
+    formData.append('email',          document.getElementById('editEmail').value.trim());
+    formData.append('contact_number', document.getElementById('editContact').value.trim());
+    if (currentPicFile) {
+      console.log('Adding picture to FormData:', currentPicFile.name);
+      formData.append('picture', currentPicFile);
+    }
+    console.log('FormData entries:');
+    for (let [key, value] of formData.entries()) {
+      console.log(`  ${key}:`, value instanceof File ? `${value.name} (${value.size} bytes)` : value);
+    }
+
+    try {
+      console.log('Sending fetch request with FormData...');
+      const res  = await fetch('http://localhost:8000/api/auth/profile', {
+        method: 'POST',  // Use POST for multipart form-data; _method tells Laravel it's PUT
+        headers: { 
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/json',
+          // NOTE: Do NOT set Content-Type - browser will set it with boundary
+        },
+        body: formData,
+      });
+      console.log('Response status:', res.status);
+      const data = await res.json();
+      console.log('Response data:', data);
+      if (!res.ok) {
+        // Handle validation errors with more detail
+        if (data.errors) {
+          const errorMsgs = Object.entries(data.errors)
+            .map(([field, msgs]) => `${field}: ${msgs.join(', ')}`)
+            .join('\n');
+          throw new Error(errorMsgs);
+        }
+        throw new Error(data.message || 'Failed to update profile');
+      }
+      currentPicFile = null;
+      renderProfile(data.user);
+      showAlert('infoAlert', 'success', 'Profile updated successfully!');
+    } catch (err) {
+      console.error('Save error:', err);
+      showAlert('infoAlert', 'error', err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Save Changes';
+    }
+  }
+
+  // ── Save Password ─────────────────────────────────────────────────────────
+  async function savePassword() {
+    const btn = document.getElementById('savePwBtn');
+    const newPw    = document.getElementById('newPw').value;
+    const confirmPw = document.getElementById('confirmPw').value;
+
+    if (newPw !== confirmPw) {
+      showAlert('pwAlert', 'error', 'New passwords do not match.'); return;
+    }
+    btn.disabled = true; btn.textContent = 'Updating…';
+    showAlert('pwAlert', '', '');
+
+    try {
+      const res  = await fetch('http://localhost:8000/api/auth/profile', {
+        method: 'PUT',
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Content-Type':  'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          current_password: document.getElementById('currentPw').value,
+          new_password:     newPw,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      document.getElementById('currentPw').value = '';
+      document.getElementById('newPw').value      = '';
+      document.getElementById('confirmPw').value  = '';
+      showAlert('pwAlert', 'success', 'Password changed successfully!');
+    } catch (err) {
+      showAlert('pwAlert', 'error', err.message);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Update Password';
+    }
+  }
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  function showAlert(id, type, msg) {
+    const el = document.getElementById(id);
+    el.className = 'alert' + (type ? ' ' + type : '');
+    el.textContent = msg;
+  }
+
+  function logout() {
+    localStorage.removeItem('bagshop_token');
+    window.location.href = '/LARAVELIMP/index.html';
+  }
+
+  loadProfile();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Verification – BagShop</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #2c1a0e;
+      --accent:  #c8882a;
+      --light:   #fdf6ee;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(44,26,14,.12);
+      max-width: 480px;
+      width: 100%;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .card-header {
+      background: var(--primary);
+      padding: 28px 32px;
+    }
+
+    .card-header h1 {
+      color: var(--accent);
+      font-size: 26px;
+      letter-spacing: 1px;
+    }
+
+    .card-body {
+      padding: 40px 36px 44px;
+    }
+
+    .icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .card-body h2 {
+      color: var(--primary);
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .card-body p {
+      color: #666;
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 32px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      transition: background .2s;
+    }
+
+    .btn:hover { background: #b5721e; }
+
+    /* status-specific icon colours */
+    .icon-success { color: #28a745; }
+    .icon-error   { color: #dc3545; }
+    .icon-warn    { color: var(--accent); }
+    .icon-info    { color: #17a2b8; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <h1>BagShop</h1>
+    </div>
+    <div class="card-body" id="content">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <script>
+    const params  = new URLSearchParams(window.location.search);
+    const status  = params.get('status') || 'error';
+    const content = document.getElementById('content');
+
+    const states = {
+      success: {
+        icon:  '✅', cls: 'icon-success',
+        title: 'Email Verified!',
+        msg:   'Your account has been verified successfully. You can now log in and start shopping.',
+        link:  '/LARAVELIMP/index.html', label: 'Go to Login',
+      },
+      already: {
+        icon:  'ℹ️', cls: 'icon-info',
+        title: 'Already Verified',
+        msg:   'This email address has already been verified. Go ahead and log in.',
+        link:  '/LARAVELIMP/index.html', label: 'Go to Login',
+      },
+      expired: {
+        icon:  '⏰', cls: 'icon-warn',
+        title: 'Link Expired',
+        msg:   'Your verification link has expired (links are valid for 24 hours). Please register again or contact support.',
+        link:  '/LARAVELIMP/index.html', label: 'Back to Home',
+      },
+      invalid: {
+        icon:  '❌', cls: 'icon-error',
+        title: 'Invalid Link',
+        msg:   'This verification link is not valid. It may have already been used or could be malformed.',
+        link:  '/LARAVELIMP/index.html', label: 'Back to Home',
+      },
+      error: {
+        icon:  '⚠️', cls: 'icon-error',
+        title: 'Something Went Wrong',
+        msg:   'An unexpected error occurred while verifying your email. Please try again later.',
+        link:  '/LARAVELIMP/index.html', label: 'Back to Home',
+      },
+    };
+
+    const s = states[status] || states.error;
+
+    content.innerHTML = `
+      <span class="icon ${s.cls}">${s.icon}</span>
+      <h2>${s.title}</h2>
+      <p>${s.msg}</p>
+      <a class="btn" href="${s.link}">${s.label}</a>
+    `;
+  </script>
+</body>
+</html>
